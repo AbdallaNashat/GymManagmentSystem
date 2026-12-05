@@ -1,0 +1,43 @@
+﻿@{
+
+
+    //C# CODE
+    int age = 20;
+    string PageTitle = "Test Plan";
+    List<int> numbers = new List<int> { 1, 2, 3, 4, 5 };
+
+}
+
+
+<html>
+
+    <head>
+    <title>@PageTitle</title>
+    </head>
+    <body>
+
+        <h1>Test Plan</h1>
+<p>@age</p>
+<p>@age + 1</p>
+<p>@(age+1)</p>
+
+@if (age > 18)
+{
+<p>Adult</p>
+}
+else
+{
+<p>Not Adult</p>
+})
+
+@foreach (var number in numbers)
+{
+    <p>@number</p>
+}
+
+    <a asp-controller="Home" asp-action="Index" asp-route-id="1"> Home</a>
+    <!--HTML Comment-->
+    @*C# Comment *@
+    </body>
+
+</html>
