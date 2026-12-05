@@ -1,3 +1,8 @@
+using GymManagmentSystem.Contexts;
+using GymManagmentSystem.Repositories.Classes;
+using GymManagmentSystem.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymManagmentSystem
 {
     public class Program
@@ -7,7 +12,26 @@ namespace GymManagmentSystem
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(); //Rigister Built-In MVC Services  
+
+            // DI Container
+            //builder.Services
+            //builder.Services.AddKeydScoped<IPlanRepositoriy, PlanRepository>("Repo");
+            //builder.Services.AddScoped<IPlanRepositoriy, PlanRepository>();
+            
+            builder.Services.AddScoped<IPlanRepositoriy, PlanRepository>(); //Register PlanRepository As A Service Inside DI Container
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>(); 
+            builder.Services.AddDbContext<GymDbContext>(option =>
+            {
+                option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+            //Built -In Service --> Built-in Functions 
+            //Libray Services  --> Extention Functions
+            //User Defined Services 
+            //AddScoped
+            //AddTransient
+            //AddSingleton
 
             var app = builder.Build();
 
