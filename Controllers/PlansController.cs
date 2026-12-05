@@ -2,6 +2,7 @@
 using GymManagmentSystem.Entities;
 using GymManagmentSystem.Repositories.Classes;
 using GymManagmentSystem.Repositories.Interfaces;
+using GymManagmentSystem.ViewModel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,8 +30,19 @@ namespace GymManagmentSystem.Controllers
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
 
-            var plans = await _planRepositoriy.GetAllAsync(ct); 
-            return View(plans); // Passing Plans To The Index View
+            var plans = await _planRepositoriy.GetAllAsync(ct);
+            //mapping --> Plan --> PlanViewModel
+            var planViewModel = plans.Select(P => new PlanViewModel
+            {
+                Id = P.Id,
+                Name = P.Name,
+                Description = P.Description,
+                DurationDays = P.DurationDays,
+                Price = P.Price,
+                IsActive = P.IsActive
+            }).ToList();
+
+            return View(planViewModel); // Passing Plans To The Index View
         }
 
         [HttpGet]
@@ -51,20 +63,36 @@ namespace GymManagmentSystem.Controllers
                 RedirectToAction(nameof(Index));
 
             }
-            return View(plan);
+
+            //plan --> Casting --> EditPlanViewModel
+            //Mapping
+            var planViewModel = new EditPlanViewModel
+            {
+                PlanName = plan.Name,
+                Description = plan.Description,
+                DurationDays = plan.DurationDays,
+                Price = plan.Price
+            };
+
+
+            return View(planViewModel);
         }
 
+        [ValidateAntiForgeryToken]
         [HttpPost]
-        public async Task<IActionResult> EditAsync(Plan plan, CancellationToken ct = default)
+        public async Task<IActionResult> EditAsync(int id,EditPlanViewModel plan, CancellationToken ct = default)
         {
-            var planFromDb = await _planRepositoriy.GetByIdAsync(plan.Id, ct);
+
+            //Check Data
+            if(!ModelState.IsValid) return View(plan);// Server Side Validation
+            var planFromDb = await _planRepositoriy.GetByIdAsync(id, ct);
 
             if (planFromDb is null || planFromDb.IsActive)
             {
                 //TODO: Show Error Message
                 RedirectToAction(nameof(Index));
             }
-            var flag = await _memberShipRepository.AnyAsync(M => M.Id == plan.Id && M.EndDate > DateTime.Now, ct);
+            var flag = await _memberShipRepository.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
             if (flag)
             {
                 //TODO: Show Error Message
